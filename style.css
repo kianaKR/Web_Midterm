@@ -75,6 +75,38 @@ button {
     cursor: not-allowed;
 }
 
+/* recent cities row under the form */
+.recent-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+/* small gray title before the recent cities */
+.recent-title {
+    font-size: 0.9rem;
+    color: #52606d;
+}
+
+/* recent city buttons next to each other, going to the next line when full */
+.recent-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* round white button for each recent city */
+.recent-list button {
+    padding: 4px 12px;
+    font-size: 0.9rem;
+    background-color: #fff;
+    border: 1px solid #c3ccd6;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
 /* message box with padding and rounded corners */
 .message {
     margin: 16px 0 0;
@@ -115,8 +147,9 @@ button {
     cursor: pointer;
 }
 
-/* highlight search results on hover */
-.city-list button:hover {
+/* highlight search results and recent cities on hover */
+.city-list button:hover,
+.recent-list button:hover {
     background-color: #f3f7fc;
     border-color: #2f80ed;
 }

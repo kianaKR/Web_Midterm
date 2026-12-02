@@ -17,6 +17,8 @@ const CACHE_MAX_AGE = 30 * 60 * 1000; // 30 minutes
 const searchForm = document.getElementById("search-form");
 const cityInput = document.getElementById("city-input");
 const searchBtn = document.getElementById("search-btn");
+const recentBox = document.getElementById("recent-box");
+const recentList = document.getElementById("recent-list");
 const messageBox = document.getElementById("message");
 const cityList = document.getElementById("city-list");
 
@@ -35,10 +37,16 @@ const forecastBox = document.getElementById("forecast");
 
 let unit = loadUnit(); // "C" or "F"
 let lastWeather = null;
+let recentCities = loadRecentCities();
 
 // saved unit (Celsius if nothing is saved)
 function loadUnit() {
     return localStorage.getItem("unit") === "F" ? "F" : "C";
+}
+
+// saved recent cities
+function loadRecentCities() {
+    return JSON.parse(localStorage.getItem("recentCities")) || [];
 }
 
 // text and icon of a weather code
@@ -114,11 +122,41 @@ function showCityList(cities) {
     cityList.hidden = false;
 }
 
-// a city is chosen from the results
+// a city is chosen from the results or the recent list
 function selectCity(city) {
     hideResults();
     clearMessage();
     loadWeather(city);
+}
+
+// add a city to the start of the recent list (max 5) and save it
+function addRecentCity(city) {
+    const item = {
+        name: city.name,
+        admin1: city.admin1,
+        country: city.country,
+        latitude: city.latitude,
+        longitude: city.longitude
+    };
+    // remove it if it's already in the list
+    recentCities = recentCities.filter((saved) => saved.latitude !== item.latitude || saved.longitude !== item.longitude);
+    recentCities.unshift(item);
+    recentCities = recentCities.slice(0, 5);
+    localStorage.setItem("recentCities", JSON.stringify(recentCities));
+    showRecentCities();
+}
+
+// recent city buttons under the form
+function showRecentCities() {
+    recentList.innerHTML = "";
+    for (const city of recentCities) {
+        const button = document.createElement("button");
+        button.textContent = getCityLabel(city);
+        // show weather of this city
+        button.addEventListener("click", () => selectCity(city));
+        recentList.appendChild(button);
+    }
+    recentBox.hidden = recentCities.length === 0;
 }
 
 // second API address
@@ -217,6 +255,7 @@ function showWeather(city, data, isOld = false) {
     showCurrentWeather(city, data);
     showForecast(data.daily, data.daily_units);
     oldDataLabel.hidden = !isOld;
+    addRecentCity(city);
 }
 
 // cache key from the coordinates
@@ -299,5 +338,6 @@ async function handleSearch(event) {
 }
 
 updateUnitButton();
+showRecentCities();
 searchForm.addEventListener("submit", handleSearch);
 unitBtn.addEventListener("click", toggleUnit);
