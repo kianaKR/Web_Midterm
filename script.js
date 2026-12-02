@@ -21,6 +21,8 @@ const messageBox = document.getElementById("message");
 const cityList = document.getElementById("city-list");
 
 const currentCard = document.getElementById("current-card");
+const oldDataLabel = document.getElementById("old-data-label");
+const unitBtn = document.getElementById("unit-btn");
 const cityNameText = document.getElementById("city-name");
 const currentIcon = document.getElementById("current-icon");
 const currentDesc = document.getElementById("current-desc");
@@ -30,6 +32,14 @@ const humidityText = document.getElementById("humidity");
 const windText = document.getElementById("wind-speed");
 
 const forecastBox = document.getElementById("forecast");
+
+let unit = loadUnit(); // "C" or "F"
+let lastWeather = null;
+
+// saved unit (Celsius if nothing is saved)
+function loadUnit() {
+    return localStorage.getItem("unit") === "F" ? "F" : "C";
+}
 
 // text and icon of a weather code
 function getWeatherInfo(code) {
@@ -125,9 +135,28 @@ async function fetchForecast(lat, lon) {
     return await response.json();
 }
 
-// temperature with its unit
+// temperature text in °C or °F
 function formatTemp(value, apiUnit) {
+    if (unit === "F") {
+        const fahrenheit = Math.round((value * 9 / 5 + 32) * 10) / 10;
+        return fahrenheit + "°F";
+    }
     return value + apiUnit;
+}
+
+// text of the unit button
+function updateUnitButton() {
+    unitBtn.textContent = unit === "C" ? "تغییر به فارنهایت" : "تغییر به سلسیوس";
+}
+
+// switch between °C and °F and show the weather again
+function toggleUnit() {
+    unit = unit === "C" ? "F" : "C";
+    localStorage.setItem("unit", unit);
+    updateUnitButton();
+    if (lastWeather) {
+        showWeather(lastWeather.city, lastWeather.data, lastWeather.isOld);
+    }
 }
 
 // weekday name, "today" for the first day
@@ -182,10 +211,12 @@ function showForecast(daily, units) {
     forecastBox.hidden = false;
 }
 
-// main card + forecast cards
-function showWeather(city, data) {
+// main card + forecast cards (isOld shows the old data badge)
+function showWeather(city, data, isOld = false) {
+    lastWeather = { city, data, isOld };
     showCurrentWeather(city, data);
     showForecast(data.daily, data.daily_units);
+    oldDataLabel.hidden = !isOld;
 }
 
 // cache key from the coordinates
@@ -217,7 +248,7 @@ async function loadWeather(city) {
 
     if (cached && Date.now() - cached.savedAt < CACHE_MAX_AGE) {
         showWeather(city, cached.data);
-        showMessage(`این اطلاعات از حافظه موقت خوانده شد و ${getAgeText(cached.savedAt)} دریافت شده بود.`, "info");
+        showMessage(`اطلاعات از حافظه موقت خوانده شد. زمان دریافت: ${getAgeText(cached.savedAt)}`, "info");
         return;
     }
 
@@ -227,7 +258,12 @@ async function loadWeather(city) {
         saveCache(key, data);
         showWeather(city, data);
     } catch (error) {
-        showMessage("دریافت وضعیت هوا انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.");
+        if (cached) {
+            showWeather(city, cached.data, true);
+            showMessage(`ارتباط با سرویس برقرار نشد. آخرین اطلاعات ذخیره‌شده‌ی این شهر که ${getAgeText(cached.savedAt)} دریافت شده بود نمایش داده می‌شود.`);
+        } else {
+            showMessage("دریافت وضعیت هوا انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.");
+        }
     } finally {
         setLoading(false);
     }
@@ -262,4 +298,6 @@ async function handleSearch(event) {
     }
 }
 
+updateUnitButton();
 searchForm.addEventListener("submit", handleSearch);
+unitBtn.addEventListener("click", toggleUnit);

@@ -141,10 +141,46 @@ button {
     background: linear-gradient(135deg, #141e3c, #36477a);
 }
 
-/* city name size and some space under it */
+/* small yellow badge for old data */
+.old-data-label {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 2px 10px;
+    font-size: 0.85rem;
+    color: #7a4b00;
+    background-color: #ffe2a8;
+    border-radius: 20px;
+}
+
+/* city name and unit button in one row */
+.card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+/* city name size, without the default margin */
 .current-card h2 {
-    margin: 0 0 12px;
+    margin: 0;
     font-size: 1.5rem;
+}
+
+/* white round button for °C / °F */
+.unit-btn {
+    padding: 4px 14px;
+    color: #1f2933;
+    background-color: #fff;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+/* unit button a bit darker on hover */
+.unit-btn:hover {
+    background-color: #e6ecf3;
 }
 
 /* weather icon and description next to each other */
