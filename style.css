@@ -123,6 +123,18 @@ button {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
+/* light blue background for day (is_day = 1) */
+.current-card.day {
+    color: #0f2e45;
+    background: linear-gradient(135deg, #56ccf2, #b3e5ff);
+}
+
+/* dark blue background and light text for night (is_day = 0) */
+.current-card.night {
+    color: #eef2ff;
+    background: linear-gradient(135deg, #141e3c, #36477a);
+}
+
 /* city name size and some space under it */
 .current-card h2 {
     margin: 0 0 12px;
@@ -188,6 +200,12 @@ button {
     justify-self: end;
     font-size: 2rem;
     line-height: 1;
+}
+
+/* normal size text instead of an icon for unknown codes */
+.forecast-card .weather-icon.unknown {
+    font-size: 1rem;
+    line-height: 1.6;
 }
 
 /* min temp and rain chance in a lighter color */

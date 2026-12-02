@@ -19,6 +19,13 @@ const messageBox = document.getElementById("message");
 const cityList = document.getElementById("city-list");
 
 const currentCard = document.getElementById("current-card");
+const cityNameText = document.getElementById("city-name");
+const currentIcon = document.getElementById("current-icon");
+const currentDesc = document.getElementById("current-desc");
+const temperatureText = document.getElementById("temperature");
+const apparentText = document.getElementById("apparent-temperature");
+const humidityText = document.getElementById("humidity");
+const windText = document.getElementById("wind-speed");
 
 const forecastBox = document.getElementById("forecast");
 
@@ -102,8 +109,94 @@ function selectCity(city) {
     loadWeather(city);
 }
 
-// weather of a city (second API, next step)
+// second API address
+function getForecastUrl(lat, lon) {
+    return `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
+}
+
+// current weather and 7 day forecast
+async function fetchForecast(lat, lon) {
+    const response = await fetch(getForecastUrl(lat, lon));
+    if (!response.ok) {
+        throw new Error("Forecast request failed with status " + response.status);
+    }
+    return await response.json();
+}
+
+// temperature with its unit
+function formatTemp(value, apiUnit) {
+    return value + apiUnit;
+}
+
+// weekday name, "today" for the first day
+function getDayName(date, index) {
+    if (index === 0) {
+        return "امروز";
+    }
+    return new Date(date).toLocaleDateString("fa-IR", { weekday: "long" });
+}
+
+// fill the main card
+function showCurrentWeather(city, data) {
+    const current = data.current;
+    const units = data.current_units;
+    const info = getWeatherInfo(current.weather_code);
+
+    cityNameText.textContent = city.country ? city.name + "، " + city.country : city.name;
+    currentIcon.textContent = info.icon;
+    currentIcon.hidden = info.icon === "";
+    currentDesc.textContent = info.text;
+    temperatureText.textContent = formatTemp(current.temperature_2m, units.temperature_2m);
+    apparentText.textContent = formatTemp(current.apparent_temperature, units.apparent_temperature);
+    humidityText.textContent = current.relative_humidity_2m + units.relative_humidity_2m;
+    windText.textContent = current.wind_speed_10m + " " + units.wind_speed_10m;
+
+    if (current.is_day === 1) {
+        currentCard.classList.add("day");
+        currentCard.classList.remove("night");
+    } else {
+        currentCard.classList.add("night");
+        currentCard.classList.remove("day");
+    }
+    currentCard.hidden = false;
+}
+
+// build the 7 forecast cards
+function showForecast(daily, units) {
+    forecastBox.innerHTML = "";
+    for (let i = 0; i < daily.time.length; i++) {
+        const info = getWeatherInfo(daily.weather_code[i]);
+        const card = document.createElement("div");
+        card.className = "forecast-card";
+        card.innerHTML = `
+            <p class="forecast-day">${getDayName(daily.time[i], i)}</p>
+            <span class="weather-icon${info.icon ? "" : " unknown"}">${info.icon || info.text}</span>
+            <p class="forecast-max">بیشترین: <span dir="ltr">${formatTemp(daily.temperature_2m_max[i], units.temperature_2m_max)}</span></p>
+            <p class="forecast-min">کمترین: <span dir="ltr">${formatTemp(daily.temperature_2m_min[i], units.temperature_2m_min)}</span></p>
+            <p class="forecast-rain">احتمال بارش: <span dir="ltr">${daily.precipitation_probability_max[i]}${units.precipitation_probability_max}</span></p>
+        `;
+        forecastBox.appendChild(card);
+    }
+    forecastBox.hidden = false;
+}
+
+// main card + forecast cards
+function showWeather(city, data) {
+    showCurrentWeather(city, data);
+    showForecast(data.daily, data.daily_units);
+}
+
+// weather of a city from the second API
 async function loadWeather(city) {
+    setLoading(true);
+    try {
+        const data = await fetchForecast(city.latitude, city.longitude);
+        showWeather(city, data);
+    } catch (error) {
+        showMessage("دریافت وضعیت هوا انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.");
+    } finally {
+        setLoading(false);
+    }
 }
 
 // search form submit
