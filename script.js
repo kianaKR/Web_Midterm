@@ -12,6 +12,8 @@ const weatherCodes = [
     { codes: [95, 96, 99], text: "رعد و برق", icon: "⛈️" }
 ];
 
+const CACHE_MAX_AGE = 30 * 60 * 1000; // 30 minutes
+
 const searchForm = document.getElementById("search-form");
 const cityInput = document.getElementById("city-input");
 const searchBtn = document.getElementById("search-btn");
@@ -186,11 +188,43 @@ function showWeather(city, data) {
     showForecast(data.daily, data.daily_units);
 }
 
-// weather of a city from the second API
+// cache key from the coordinates
+const getCacheKey = (lat, lon) => `weather_${lat}_${lon}`;
+
+// saved forecast of a key, or null
+function readCache(key) {
+    return JSON.parse(localStorage.getItem(key));
+}
+
+// save the forecast with the current time
+function saveCache(key, data) {
+    localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data: data }));
+}
+
+// how many minutes ago the data was saved
+function getAgeText(savedAt) {
+    const minutes = Math.floor((Date.now() - savedAt) / 60000);
+    if (minutes < 1) {
+        return "کمتر از یک دقیقه پیش";
+    }
+    return minutes + " دقیقه پیش";
+}
+
+// weather of a city, from the cache if it's fresh, otherwise from the API
 async function loadWeather(city) {
+    const key = getCacheKey(city.latitude, city.longitude);
+    const cached = readCache(key);
+
+    if (cached && Date.now() - cached.savedAt < CACHE_MAX_AGE) {
+        showWeather(city, cached.data);
+        showMessage(`این اطلاعات از حافظه موقت خوانده شد و ${getAgeText(cached.savedAt)} دریافت شده بود.`, "info");
+        return;
+    }
+
     setLoading(true);
     try {
         const data = await fetchForecast(city.latitude, city.longitude);
+        saveCache(key, data);
         showWeather(city, data);
     } catch (error) {
         showMessage("دریافت وضعیت هوا انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.");

@@ -88,6 +88,12 @@ button {
     background-color: #fde8e8;
 }
 
+/* blue style for info messages */
+.message.info {
+    color: #1d4f91;
+    background-color: #dce9fb;
+}
+
 /* search results under each other, without bullets */
 .city-list {
     display: flex;
