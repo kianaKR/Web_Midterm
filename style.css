@@ -1,0 +1,221 @@
+/* include padding and border in the width */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* hide elements that have the hidden attribute */
+[hidden] {
+    display: none !important;
+}
+
+/* page font and colors */
+body {
+    margin: 0;
+    font-family: "Vazirmatn", Tahoma, sans-serif;
+    line-height: 1.6;
+    color: #1f2933;
+    background-color: #eef2f7;
+}
+
+/* main content in the middle of the page */
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 16px;
+}
+
+/* page title, centered */
+h1 {
+    margin: 0 0 20px;
+    font-size: 1.8rem;
+    text-align: center;
+}
+
+/* inputs and buttons use the page font */
+input,
+button {
+    font: inherit;
+}
+
+/* search input and button in one row */
+.search-form {
+    display: flex;
+    gap: 8px;
+}
+
+/* search input fills the rest of the row */
+.search-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #c3ccd6;
+    border-radius: 8px;
+}
+
+/* blue search button with white text */
+.search-form button {
+    padding: 10px 20px;
+    color: #fff;
+    background-color: #2f80ed;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* darker search button on hover */
+.search-form button:hover {
+    background-color: #1c66c9;
+}
+
+/* faded search button while it's disabled (loading) */
+.search-form button:disabled {
+    background-color: #9bb8e0;
+    cursor: not-allowed;
+}
+
+/* message box with padding and rounded corners */
+.message {
+    margin: 16px 0 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+}
+
+/* red style for error messages */
+.message.error {
+    color: #b42318;
+    background-color: #fde8e8;
+}
+
+/* search results under each other, without bullets */
+.city-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* each search result is a full width white button */
+.city-list button {
+    width: 100%;
+    padding: 10px 14px;
+    text-align: start;
+    background-color: #fff;
+    border: 1px solid #c3ccd6;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* highlight search results on hover */
+.city-list button:hover {
+    background-color: #f3f7fc;
+    border-color: #2f80ed;
+}
+
+/* main weather card with rounded corners and a shadow */
+.current-card {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* city name size and some space under it */
+.current-card h2 {
+    margin: 0 0 12px;
+    font-size: 1.5rem;
+}
+
+/* weather icon and description next to each other */
+.current-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 1.2rem;
+}
+
+/* big icon of the main card */
+.current-status .weather-icon {
+    font-size: 3rem;
+    line-height: 1;
+}
+
+/* temperature, humidity and wind (one column on mobile) */
+.current-details {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px 16px;
+}
+
+/* no default margin for paragraphs inside the cards */
+.current-details p,
+.forecast-card p {
+    margin: 0;
+}
+
+/* forecast cards, one under another on small screens */
+.forecast {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+/* one day card; on mobile day and icon in the first row, temps and rain in the second */
+.forecast-card {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    gap: 4px 8px;
+    padding: 12px 16px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* bold day name, two columns wide on mobile */
+.forecast-day {
+    grid-column: span 2;
+    font-weight: 700;
+}
+
+/* forecast icon at the end of the first row on mobile */
+.forecast-card .weather-icon {
+    justify-self: end;
+    font-size: 2rem;
+    line-height: 1;
+}
+
+/* min temp and rain chance in a lighter color */
+.forecast-min,
+.forecast-rain {
+    color: #52606d;
+}
+
+/* layout for screens 600px and wider */
+@media (min-width: 600px) {
+    /* details in two columns */
+    .current-details {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* all 7 cards in one row */
+    .forecast {
+        grid-template-columns: repeat(7, 1fr);
+    }
+
+    /* card content in a column, centered */
+    .forecast-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 12px 4px;
+        font-size: 0.9rem;
+        text-align: center;
+    }
+}
